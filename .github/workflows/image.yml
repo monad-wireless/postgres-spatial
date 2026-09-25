@@ -3,7 +3,7 @@ name: Build, test and publish
 on:
   pull_request:
   push:
-    branches: [main, master]
+    branches: ['**']
     tags: ['18-3.6-4.0-1.3-r*']
   workflow_dispatch:
 
@@ -37,12 +37,32 @@ jobs:
             test "$REF_NAME" = "$version"
           fi
           echo "IMAGE_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/monad-wireless/postgres-spatial
+          flavor: latest=false
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=ref,event=pr
+            type=sha,format=long
+          labels: |
+            org.opencontainers.image.version=${{ env.IMAGE_VERSION }}
+            org.opencontainers.image.ref.name=${{ github.ref_name }}
       - name: Build the image that will be tested and published
-        run: |
-          docker buildx build --platform linux/amd64 --load \
-            --build-arg IMAGE_REVISION="$GITHUB_SHA" \
-            --build-arg IMAGE_VERSION="$IMAGE_VERSION" \
-            --tag postgres-spatial:test .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: postgres-spatial:test
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            IMAGE_REVISION=${{ github.sha }}
+            IMAGE_VERSION=${{ env.IMAGE_VERSION }}
       - name: Fresh and retained-volume integration tests
         run: python3 tests/smoke.py --image postgres-spatial:test
       - name: Record package inventory
@@ -54,16 +74,20 @@ jobs:
           name: package-inventory
           path: packages.txt
       - name: Log in to GHCR
-        if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'monad-wireless/postgres-spatial'
+        if: github.event_name != 'pull_request' && github.repository == 'monad-wireless/postgres-spatial'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the tested image
-        if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'monad-wireless/postgres-spatial'
+        if: github.event_name != 'pull_request' && github.repository == 'monad-wireless/postgres-spatial'
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
         run: |
-          image="ghcr.io/monad-wireless/postgres-spatial:$IMAGE_VERSION"
-          docker tag postgres-spatial:test "$image"
-          docker push "$image"
-          echo "Published $image from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r image; do
+            [ -n "$image" ] || continue
+            docker tag postgres-spatial:test "$image"
+            docker push "$image"
+            echo "Published $image from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$IMAGE_TAGS"

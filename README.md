@@ -81,20 +81,37 @@ for example, its 1.3 release changed the binary format from 1.2.
 
 ## Releases
 
-Proposed registry: `ghcr.io/monad-wireless/postgres-spatial`.
+GitHub Container Registry package: `ghcr.io/monad-wireless/postgres-spatial`.
 The initial release name is `18-3.6-4.0-1.3-r1`: PostgreSQL, PostGIS, pgRouting,
 MobilityDB version lines, followed by this image's revision.
 
-CI builds and tests pull requests and main/master pushes. Only a pushed release
-tag matching `ARG IMAGE_VERSION` in the Dockerfile publishes to GHCR, and only
-from `monad-wireless/postgres-spatial`. Manual workflow runs test without
-publishing. CI publishes the exact locally tested image and retains a package
-inventory artifact. It does not publish a mutable `latest` tag.
+CI builds and tests pull requests and pushes to every branch. Successful branch
+pushes and manual runs publish a branch tag, such as `:main`, `:master`, or
+`:feature-spatial` for `feature/spatial`. Docker's metadata action sanitizes
+branch names for use as image tags. Branch names that normalize to the same
+tag share that alias; use the commit tag or digest to select an exact build.
 
-When creating the public repository, enable Actions package writes and make
-the GHCR package public after its first publication. Use a published image
-digest in deployments. This directory alone does not create the GitHub
-repository or publish a package.
+Pushed release tags must match `ARG IMAGE_VERSION` in the Dockerfile and publish
+that release tag. Every publication also includes `:sha-<full-commit-sha>`.
+Pull requests and forks build/test without publishing. Only
+`monad-wireless/postgres-spatial` can run the publication steps.
+
+The image carries OCI source/revision labels to associate the GitHub Package
+with this repository and commit, plus `org.opencontainers.image.ref.name`
+with the original branch or tag name. CI uses `GITHUB_TOKEN` with
+`packages: write`; no separate registry password is needed. The exact tested
+image is tagged and pushed, without rebuilding after tests. CI retains a
+package inventory artifact and does not publish a mutable `latest` tag.
+
+Enable Actions package writes and make the GHCR package public after its
+first publication if anonymous pulls are required. If a package already
+exists, grant this repository Actions access to it. Use a published image
+digest in deployments; branch tags move on subsequent successful builds.
+For example, after the first successful push on `main`:
+
+```sh
+docker pull ghcr.io/monad-wireless/postgres-spatial:main
+```
 
 ## Maintenance and provenance
 

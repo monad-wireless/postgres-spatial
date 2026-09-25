@@ -12,7 +12,8 @@ It has no dependency on the enclosing research checkout or its credentials.
   Never attach a production volume or use global Docker prune commands.
 - Linux amd64 is the supported platform. Do not advertise arm64 until a pinned
   base and the same integration checks exist for it.
-- No deployment or database migration runs from CI. Tagged releases publish
-  the exact image that passed tests; PR and branch builds never publish.
+- No deployment or database migration runs from CI. Branch pushes, tagged
+  releases and manual runs in the upstream repository publish the exact image
+  that passed tests to GHCR. Pull requests and forks never publish.
 - An existing database needs explicit extension activation. Never silently
   modify or upgrade existing extension schemas during container startup.
