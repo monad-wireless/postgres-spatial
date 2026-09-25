@@ -1,0 +1,52 @@
+# Local configuration and credentials (keep shareable examples)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.pgpass
+/.docker/
+/secrets/
+/compose.override.yaml
+/compose.override.yml
+/docker-compose.override.yaml
+/docker-compose.override.yml
+
+# Python environments, bytecode and tool caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Build outputs and the generated CI package inventory
+/build/
+/dist/
+/packages.txt
+/*.tar
+/*.tar.gz
+/*.oci
+
+# Local database files and backups; SQL source files remain trackable
+/pgdata/
+/postgres-data/
+/backups/
+*.dump
+*.log
+
+# Editor and operating-system files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

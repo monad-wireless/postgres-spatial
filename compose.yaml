@@ -1,0 +1,22 @@
+services:
+  postgres:
+    # Local build by default. Set SPATIAL_IMAGE to the released digest to deploy.
+    image: ${SPATIAL_IMAGE:-postgres-spatial:test}
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: spatial
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a database password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - spatial_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d spatial"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  spatial_data:
