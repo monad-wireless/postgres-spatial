@@ -4,10 +4,15 @@
 ARG BASE_IMAGE=pgrouting/pgrouting:18-3.6-4.0@sha256:3fb0c568d1ff5c9bd9c7039aa982529d386ac5b254a6116187562c5840adc29f
 FROM ${BASE_IMAGE} AS builder
 
-RUN apt-get update \
+# The headers must match the server of the base: MobilityDB built against 18.7
+# headers did not load in 18.3 (2026-12-22, undefined DatumGetHeapTupleHeader).
+# The live index keeps recent versions only, so the archive supplies the rest.
+RUN sed 's|/apt.postgresql.org/|/apt-archive.postgresql.org/|; s|-pgdg main.*|-pgdg-archive main|' \
+        /etc/apt/sources.list.d/pgdg.list > /etc/apt/sources.list.d/pgdg-archive.list \
+    && apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential cmake ca-certificates \
-        postgresql-server-dev-18 \
+        "postgresql-server-dev-18=$(dpkg-query -W -f '${Version}' postgresql-18)" \
         libgeos-dev=3.13.1-1 libproj-dev=9.6.0-1 libjson-c-dev=0.18+ds-1 libgsl-dev=2.8+dfsg-5 \
     && rm -rf /var/lib/apt/lists/*
 

@@ -122,9 +122,9 @@ and PROJ remain those of the base. Refresh these together and repeat
 libraries while adding an extension.
 
 Build tools and package indexes are not fully snapshot-pinned, so this is not
-a claim of bit-for-bit reproducibility. PostgreSQL development headers may
-advance within major 18 independently of the retained runtime. The integration
-tests exercise the resulting extension against that runtime. Base and package
+a claim of bit-for-bit reproducibility. The build installs the PostgreSQL
+development headers in the exact version of the base image's server, from the
+PostgreSQL package archive when the live index no longer has it. Base and package
 security updates require deliberate rebuilds and a new image revision.
 
 The image includes the exact MobilityDB source archive and its license under
